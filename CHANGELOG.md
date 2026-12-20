@@ -19,6 +19,12 @@
   `luarocks install copas-async`
 
 
+### Version 2.0.1, released (20-Dec-2026)
+
+- Fix: `future:get()` would crash on a spurious wakeup instead of retrying
+  (e.g. repeated `io_popen` reads reusing the same Linda).
+  ([PR #9](https://github.com/Tieske/copas-async/pull/9))
+
 ### Version 2.0.0, released (27-Mar-2026)
 
 - Breaking: The future interface now matches the Copas future interface.
