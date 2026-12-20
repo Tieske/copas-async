@@ -21,12 +21,9 @@
 
 ### Version 2.0.1, released (20-Dec-2026)
 
-- Fix: `future:get()` could crash with `unpack(nil)` on a spurious wakeup.
-  The wakeup server only identifies a waiting coroutine by its Linda's
-  identity, not by which round of data it's waiting for, so a stale ping
-  from an already-resolved round (e.g. repeated `io_popen` reads reusing
-  the same Linda) could wake a later round before its data existed. Now
-  retries until its own result is available.
+- Fix: `future:get()` would crash on a spurious wakeup instead of retrying
+  (e.g. repeated `io_popen` reads reusing the same Linda).
+  ([PR #9](https://github.com/Tieske/copas-async/pull/9))
 
 ### Version 2.0.0, released (27-Mar-2026)
 
