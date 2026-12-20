@@ -332,6 +332,27 @@ describe("copas-async", function()
          end
       end)
 
+      it("Read many lines in rapid succession (regression)", function()
+         -- The wakeup server identifies a waiting coroutine only by the Linda,
+         -- not by which read it's waiting for. A Linda is reused for every read
+         -- on a stream, and the async thread pings the wakeup server on every
+         -- response, whether or not anyone ends up waiting for it. With fast
+         -- enough output, a stale ping from an already-resolved read could wake
+         -- a later read before its own data existed, crashing on `unpack(nil)`.
+         local result = {}
+         copas(function()
+            local fd = async.io_popen("yes hello", "r")
+            for i = 1, 300 do
+               result[i] = fd:read("*l")
+            end
+            fd:close()
+            done()
+         end)
+         for i = 1, 300 do
+            assert.equals("hello", result[i])
+         end
+      end)
+
    end) -- io_popen
 
 end)
