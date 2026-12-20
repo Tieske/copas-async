@@ -227,13 +227,15 @@ local function new_future(ch, ch_id, lane)
             if key then
                self.results = value
             else
-               add_waiting_coro(tostring(ch), coroutine.running())
-               copas.pauseforever()
-               -- try() may have already stored the result while we were sleeping
-               if not self.results then
-                  key, value = ch:receive(0, ch_id)
-                  if key then self.results = value end
-               end
+               repeat
+                  add_waiting_coro(tostring(ch), coroutine.running())
+                  copas.pauseforever()
+                  -- try() may have already stored the result while we were sleeping
+                  if not self.results then
+                     key, value = ch:receive(0, ch_id)
+                     if key then self.results = value end
+                  end
+               until self.results
             end
             self.sema:give(self.sema:get_wait()) -- release any concurrent waiters
          else
